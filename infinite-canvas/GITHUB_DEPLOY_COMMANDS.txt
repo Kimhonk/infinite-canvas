@@ -1,0 +1,122 @@
+# GitHub Pages 部署命令集
+# 请将 "YOUR_USERNAME" 替换为你的GitHub用户名
+
+## 步骤1：创建GitHub仓库
+# 访问：https://github.com/new
+# 填写：
+#   Repository name: infinite-canvas
+#   Description: An infinite canvas drawing application
+#   Public: ✓
+#   不初始化任何文件
+# 点击 "Create repository"
+
+## 步骤2：配置本地仓库
+cd infinite-canvas
+
+# 添加GitHub远程仓库（替换 YOUR_USERNAME）
+git remote add github https://github.com/YOUR_USERNAME/infinite-canvas.git
+
+# 验证远程仓库
+git remote -v
+# 应该看到：
+# origin    git@codehub.devcloud.cn-north-4.huaweicloud.com:... (fetch)
+# origin    git@codehub.devcloud.cn-north-4.huaweicloud.com:... (push)
+# github    https://github.com/YOUR_USERNAME/infinite-canvas.git (fetch)
+# github    https://github.com/YOUR_USERNAME/infinite-canvas.git (push)
+
+## 步骤3：推送代码到GitHub
+# 推送代码（首次推送）
+git push -u github master
+
+# 输入GitHub凭据：
+#   Username: 你的GitHub用户名
+#   Password: 你的GitHub密码或Personal Access Token
+
+## 步骤4：配置GitHub Pages
+# 访问：https://github.com/YOUR_USERNAME/infinite-canvas/settings/pages
+# 配置：
+#   Source: Deploy from a branch
+#   Branch: master
+#   Folder: / (root)
+#   点击 "Save"
+
+## 步骤5：等待部署
+# 查看部署状态：https://github.com/YOUR_USERNAME/infinite-canvas/actions
+# 等待工作流完成（绿色勾号 ✓）
+# 等待约1-2分钟
+
+## 步骤6：访问网站
+# 访问：https://YOUR_USERNAME.github.io/infinite-canvas/
+
+## 步骤7：测试功能
+# 1. 页面加载正常
+# 2. 测试绘图工具：
+#    - 画笔
+#    - 形状
+#    - 文本
+#    - 图片
+# 3. 测试文件操作：
+#    - 保存为JSON
+#    - 加载JSON
+#    - 导出PNG
+# 4. 测试其他功能：
+#    - 撤销/重做
+#    - 画布缩放
+#    - 画布平移
+
+## 自动化脚本
+# Linux/Mac:
+chmod +x setup-github-pages.sh
+./setup-github-pages.sh YOUR_USERNAME infinite-canvas
+
+# Windows:
+setup-github-pages.bat YOUR_USERNAME infinite-canvas
+
+## 更新部署（后续更新）
+# 1. 修改代码
+# 2. 提交更改
+git add .
+git commit -m "更新说明"
+# 3. 推送到GitHub
+git push github master
+# 4. 等待自动部署
+
+## 故障排除命令
+# 检查构建
+npm run build
+
+# 本地预览
+npm run preview
+# 访问：http://localhost:4173
+
+# 检查Git状态
+git status
+git log --oneline -5
+
+# 检查远程仓库
+git remote -v
+
+## 重要提示
+1. 确保仓库是Public的
+2. 首次部署可能需要几分钟
+3. 清除浏览器缓存后测试
+4. 使用Personal Access Token更安全
+
+## 支持文档
+- GITHUB_PAGES_GUIDE.md - 详细指南
+- GITHUB_CHECKLIST.md - 检查清单
+- DEPLOYMENT.md - 通用部署指南
+- QUICK_DEPLOY.md - 快速指南
+
+## 完成时间线
+- 创建仓库：1分钟
+- 推送代码：1-2分钟
+- 配置Pages：1分钟
+- 等待部署：1-2分钟
+- 测试：2-3分钟
+- 总计：约6-9分钟
+
+---
+*命令集生成时间：2026-02-13*
+*项目版本：a277771*
+*祝你部署顺利！*
