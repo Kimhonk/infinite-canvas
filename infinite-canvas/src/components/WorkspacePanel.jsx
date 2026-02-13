@@ -42,6 +42,11 @@ const WorkspacePanel = ({
         setTimeout(() => {
           if (textAreaRef.current) {
             textAreaRef.current.focus();
+            // 如果是编辑已有文本（有 editingIndex），将光标移到最后
+            if (textInput.editingIndex !== undefined) {
+              const length = textAreaRef.current.value.length;
+              textAreaRef.current.setSelectionRange(length, length);
+            }
             console.log('Textarea focused');
           }
         }, 50);

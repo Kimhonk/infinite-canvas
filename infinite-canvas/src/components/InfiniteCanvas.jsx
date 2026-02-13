@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 
-const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, onAddShape, onUpdateShape, onSelectShape, onInsertImage, onTextInputStart, onTextEdit, previewText }) => {
+const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, onAddShape, onUpdateShape, onSelectShape, onInsertImage, onTextInputStart, onTextEdit, previewText, textInput }) => {
   const canvasRef = useRef(null);
   const [transform, setTransform] = useState({ x: 0, y: 0, scale: 1 });
   const [isDragging, setIsDragging] = useState(false);
@@ -56,7 +56,7 @@ const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, on
 
   useEffect(() => {
     redraw();
-  }, [transform, shapes, currentPath, selectedShapeIndex, previewText]);
+  }, [transform, shapes, currentPath, selectedShapeIndex, previewText, textInput]);
 
   // 监控 tool 变化
   useEffect(() => {
@@ -94,21 +94,23 @@ const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, on
 
     // 绘制所有形状
     shapes.forEach((shape, index) => {
-      drawShape(ctx, shape);
-      // 绘制选中框
-      if (index === selectedShapeIndex) {
-        drawSelectionBox(ctx, shape);
+      drawShape(ctx, shape, index);
+      // 绘制选中框（如果正在编辑这个文本，跳过绘制原始文本的选中框）
+      if (index === selectedShapeIndex && !(textInput && textInput.editingIndex === index)) {
+        drawSelectionBox(ctx, shape, index);
       }
     });
 
     // 绘制当前正在画的路径
     if (currentPath) {
-      drawShape(ctx, currentPath);
+      drawShape(ctx, currentPath, -1);
     }
 
     // 绘制预览文本（从prop传入）
     if (previewText) {
-      drawShape(ctx, previewText);
+      drawShape(ctx, previewText, textInput && textInput.editingIndex !== undefined ? textInput.editingIndex : -1);
+      // 显示选中框以查看文本框范围
+      drawSelectionBox(ctx, previewText, textInput && textInput.editingIndex !== undefined ? textInput.editingIndex : -1);
     }
 
     ctx.restore();
@@ -139,7 +141,7 @@ const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, on
     }
   };
 
-  const drawShape = (ctx, shape) => {
+  const drawShape = (ctx, shape, index) => {
     ctx.strokeStyle = shape.color;
     ctx.lineWidth = shape.brushSize;
     ctx.lineCap = 'round';
@@ -175,11 +177,17 @@ const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, on
       ctx.textBaseline = 'top';
       const fontSize = shape.fontSize || 18;
       const lineHeight = fontSize * 1.2;
+      
+      // 如果正在编辑这个文本，使用预览文本的内容
+      let displayText = shape.text;
+      if (textInput && textInput.editingIndex === index && previewText) {
+        displayText = previewText.text;
+      }
 
       // 如果有指定的宽度限制，则进行自动换行
       if (shape.width && shape.width > 0) {
         // 先按换行符分割
-        const paragraphs = shape.text.split('\n');
+        const paragraphs = displayText.split('\n');
         let currentY = shape.y;
 
         paragraphs.forEach(paragraph => {
@@ -209,7 +217,7 @@ const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, on
         });
       } else {
         // 没有宽度限制，直接按换行符显示
-        const lines = shape.text.split('\n');
+        const lines = displayText.split('\n');
         lines.forEach((line, index) => {
           ctx.fillText(line, shape.x, shape.y + index * lineHeight);
         });
@@ -219,7 +227,7 @@ const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, on
     }
   };
 
-  const drawSelectionBox = (ctx, shape) => {
+  const drawSelectionBox = (ctx, shape, index) => {
     const padding = 5;
     ctx.strokeStyle = '#2196F3';
     ctx.lineWidth = 2 / transform.scale;
@@ -344,7 +352,7 @@ const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, on
         x: shape.x,
         y: shape.y,
         width: textWidth,
-        height: textHeight
+        height: shape.height && shape.height > 0 ? shape.height : textHeight
       };
     } else if (shape.type === 'image') {
       return {
@@ -722,6 +730,16 @@ const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, on
       const bounds = getShapeBounds(shape);
       const minSize = 10;
 
+      // 保存原始方向信息
+      const originalStartX = shape.startX;
+      const originalEndX = shape.endX;
+      const originalStartY = shape.startY;
+      const originalEndY = shape.endY;
+
+      // 判断原始方向
+      const isStartLeft = originalStartX <= originalEndX;
+      const isStartTop = originalStartY <= originalEndY;
+
       let newX = bounds.x;
       let newY = bounds.y;
       let newWidth = bounds.width;
@@ -782,11 +800,24 @@ const InfiniteCanvas = ({ tool, color, brushSize, shapes, selectedShapeIndex, on
           break;
       }
 
-      // 根据新的边界框计算端点
-      const newStartX = newX;
-      const newStartY = newY;
-      const newEndX = newX + newWidth;
-      const newEndY = newY + newHeight;
+      // 根据新的边界框计算端点，保持原始方向
+      let newStartX, newStartY, newEndX, newEndY;
+
+      if (isStartLeft) {
+        newStartX = newX;
+        newEndX = newX + newWidth;
+      } else {
+        newStartX = newX + newWidth;
+        newEndX = newX;
+      }
+
+      if (isStartTop) {
+        newStartY = newY;
+        newEndY = newY + newHeight;
+      } else {
+        newStartY = newY + newHeight;
+        newEndY = newY;
+      }
 
       return {
         ...shape,

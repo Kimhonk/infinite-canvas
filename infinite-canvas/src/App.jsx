@@ -193,8 +193,20 @@ function App() {
     // 创建新的文本输入状态
     setTextInput({ x, y, editingIndex: undefined });
     setInputValue('');
-    setPreviewText(null);
+    // 立即创建空的预览文本，以便显示选中框
+    setPreviewText({
+      type: 'text',
+      x,
+      y,
+      text: '',
+      color,
+      fontSize: 18,
+      width: 200,
+      height: 0  // 空文本时高度为0，由画布计算默认高度
+    });
     setIsEditing(true);
+    // 清空选中状态，避免显示选中框
+    setSelectedShapeIndex(null);
   };
 
   // 编辑已有文本
@@ -207,8 +219,21 @@ function App() {
     }
     setTextInput({ x: shape.x, y: shape.y, editingIndex: index });
     setInputValue(shape.text);
-    setPreviewText(null);
+    // 立即创建预览文本，以便显示选中框
+    // 使用原始文本的实际高度，如果不存在则设为0由画布计算
+    setPreviewText({
+      type: 'text',
+      x: shape.x,
+      y: shape.y,
+      text: shape.text,
+      color: shape.color,
+      fontSize: shape.fontSize || 18,
+      width: shape.width || 200,
+      height: shape.height || 0  // 使用原始高度，如果为0则由画布计算
+    });
     setIsEditing(true);
+    // 保持选中状态，显示选中框以查看文本框范围
+    setSelectedShapeIndex(index);
   };
 
   // 文本输入变化
@@ -218,7 +243,7 @@ function App() {
     setInputValue(newValue);
 
     // 实时预览
-    if (textInput && newValue.trim()) {
+    if (textInput) {
       setPreviewText({
         type: 'text',
         x: textInput.x,
@@ -227,10 +252,8 @@ function App() {
         color,
         fontSize: 18,
         width: 200,
-        height: 0
+        height: newValue ? 0 : 22  // 空文本时使用默认高度为 fontSize * 1.2，有文本时由画布计算
       });
-    } else {
-      setPreviewText(null);
     }
   };
 
@@ -794,6 +817,7 @@ function App() {
         onTextInputStart={handleTextInputStart}
         onTextEdit={handleTextEdit}
         previewText={previewText}
+        textInput={textInput}
       />
       <Toolbar
         tool={tool}
